@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1
+
+- `Client` over a Unix socket works on macOS: setting and clearing the limit on an answer's beginning failed there
+  (EINVAL) once the server had closed its end, which made every request fail. 0.7.0 was tagged on GitHub but not
+  published on crates.io because of it.
+
 ## 0.7.0
 
 The first public release.

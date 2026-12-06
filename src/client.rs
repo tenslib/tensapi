@@ -320,10 +320,17 @@ impl Client {
         }
         stream.flush().map_err(broke)?;
         // The limit is on the answer's beginning: the body is then read without one.
+        //
+        // Setting or clearing it can fail once the server has closed its end (macOS refuses `setsockopt` on such a
+        // socket with EINVAL, where Linux allows it). A read cannot block then, so the failure is passed over.
         let reading = stream.try_clone().map_err(broke)?;
-        stream.set_read_timeout(self.answer_timeout).map_err(broke)?;
+        if let Some(longest) = self.answer_timeout {
+            let _ = stream.set_read_timeout(Some(longest));
+        }
         let answer = read_answer(BufReader::new(reading)).map_err(broke)?;
-        stream.set_read_timeout(None).map_err(broke)?;
+        if self.answer_timeout.is_some() {
+            let _ = stream.set_read_timeout(None);
+        }
         Ok(answer)
     }
 
@@ -582,6 +589,13 @@ mod tests {
         assert_eq!(Client::unix(&socket).chat(&request).unwrap().text(), "Hi.");
         let seen = received.recv().unwrap();
         assert!(seen.starts_with("POST /v1/chat/completions HTTP/1.1\r\nHost: localhost\r\n"), "{seen}");
+        let _ = std::fs::remove_file(socket);
+
+        // With a limit on the answer's beginning, which is set and cleared around a server that may already have
+        // closed its end (macOS refuses that with EINVAL).
+        let (socket, _) = serve(whole());
+        let client = Client::unix(&socket).answer_timeout(std::time::Duration::from_secs(5));
+        assert_eq!(client.chat(&request).unwrap().text(), "Hi.");
         let _ = std::fs::remove_file(socket);
 
         let (socket, _) = serve(streamed());
