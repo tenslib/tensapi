@@ -1,0 +1,37 @@
+[package]
+name = "tensapi"
+version = "0.7.0"
+edition = "2024"
+rust-version = "1.99"
+description = "The OpenAI-compatible HTTP API of local model servers: its request and response types, server-sent events, and a small client."
+license = "MIT OR Apache-2.0"
+authors = ["Nick Reynolds (goldnode)"]
+repository = "https://github.com/tenslib/tensapi"
+keywords = ["openai", "api", "llm", "client", "sse"]
+categories = ["api-bindings", "web-programming::http-client"]
+readme = "README.md"
+
+[features]
+default = ["client"]
+# The client (`tensapi::client`): HTTP and HTTPS with ureq, and a Unix socket. Without it the crate is the types
+# and the event stream alone, which is all a server needs.
+client = ["dep:ureq"]
+
+[dependencies]
+# The API is JSON: every type here is read and written with serde.
+serde = { version = "1", features = ["derive"] }
+# preserve_order: an object keeps its keys in the order they were written. A request is passed on as it was written,
+# and a server that turns a JSON schema into a grammar generates its properties in that order.
+serde_json = { version = "1", features = ["preserve_order"] }
+# Derives std::error::Error and Display for the error enum, so each variant's message sits next to it.
+thiserror = "2"
+# The client's HTTP and HTTPS (rustls: no system TLS library needed).
+ureq = { version = "3", default-features = false, features = ["rustls"], optional = true }
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
+
+[lints.clippy]
+missing_errors_doc = "warn"
+missing_panics_doc = "warn"
