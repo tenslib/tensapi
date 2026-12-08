@@ -102,7 +102,7 @@ port and a Unix socket); nothing reaches the network. It needs Rust 1.99 or late
 
 ## Licence
 
-Copyright (c) 2026 goldnode and contributors.
+Copyright (c) 2026 Nick Reynolds (goldnode) and contributors.
 
 Licensed under either of
 

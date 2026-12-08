@@ -546,6 +546,9 @@ mod tests {
         assert_eq!(r.stop.as_ref().unwrap().texts(), ["\nUser:", "END"]);
         assert_eq!((r.sampling.temperature, r.sampling.seed, r.sampling.top_k), (Some(0.7), Some(42), Some(40)));
         assert_eq!((r.sampling.min_p, r.sampling.repeat_penalty, r.cache_prompt), (Some(0.05), Some(1.1), Some(false)));
+        let aliased: ChatRequest =
+            serde_json::from_value(serde_json::json!({"messages": [], "repetition_penalty": 1.3})).unwrap();
+        assert_eq!(aliased.sampling.repeat_penalty, Some(1.3));
         assert_eq!(r.stream_options.as_ref().unwrap().include_usage, Some(true));
         assert!(r.other.contains_key("tools") && r.other.len() == 1, "{:?}", r.other.keys());
         assert_eq!(r.messages[0].text(), "Be brief.");

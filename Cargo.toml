@@ -1,6 +1,6 @@
 [package]
 name = "tensapi"
-version = "0.7.1"
+version = "0.7.2"
 edition = "2024"
 rust-version = "1.99"
 description = "The OpenAI-compatible HTTP API of local model servers: its request and response types, server-sent events, and a small client."

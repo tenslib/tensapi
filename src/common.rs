@@ -167,8 +167,8 @@ pub struct Sampling {
     /// llama.cpp: locally typical sampling.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub typical_p: Option<f64>,
-    /// llama.cpp: the penalty on repeated tokens.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// llama.cpp: the penalty on repeated tokens (also read as `repetition_penalty`).
+    #[serde(default, alias = "repetition_penalty", skip_serializing_if = "Option::is_none")]
     pub repeat_penalty: Option<f64>,
     /// llama.cpp: how many of the last tokens the penalties look at.
     #[serde(default, deserialize_with = "crate::common::lenient::int", skip_serializing_if = "Option::is_none")]

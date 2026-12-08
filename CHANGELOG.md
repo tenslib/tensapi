@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2
+
+- A chat request's `repetition_penalty` is read as its `repeat_penalty`: the name other servers' clients send.
+
 ## 0.7.1
 
 - `Client` over a Unix socket works on macOS: setting and clearing the limit on an answer's beginning failed there
