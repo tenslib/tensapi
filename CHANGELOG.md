@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.3
+
+- HTTPS with rustls and ring's cryptography, chosen by the client: ureq 3.6 made aws-lc-rs its `rustls` feature's
+  choice, a C library whose build needs CMake on each platform; the client's connections are the same as before.
+
 ## 0.7.2
 
 - A chat request's `repetition_penalty` is read as its `repeat_penalty`: the name other servers' clients send.

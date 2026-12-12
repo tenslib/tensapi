@@ -344,7 +344,16 @@ impl Client {
 /// server may take 30 seconds; the answer's status and headers may take `answer` (no limit for `None`: a generation
 /// that is not streamed can take minutes before its first byte).
 fn agent(answer: Option<Duration>) -> ureq::Agent {
+    // HTTPS with rustls and ring's cryptography.
+    // DECISION (2026-12-12): ring, not aws-lc-rs (ureq's choice from 3.6): aws-lc-rs is a C library whose build needs
+    // CMake on each platform a program using this crate is built for; ring builds with a C compiler alone. rustls
+    // 0.23.49 marks ring's provider deprecated (no post-quantum key exchange), which today's TLS does not need; to be
+    // looked at again before a rustls that drops it.
+    #[allow(deprecated)]
+    let provider = rustls::crypto::ring::default_provider();
+    let tls = ureq::tls::TlsConfig::builder().unversioned_rustls_crypto_provider(std::sync::Arc::new(provider)).build();
     let config = ureq::Agent::config_builder()
+        .tls_config(tls)
         .http_status_as_error(false)
         .timeout_connect(Some(Duration::from_secs(30)))
         .timeout_recv_response(answer)
