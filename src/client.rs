@@ -34,7 +34,10 @@
 //! Over a Unix socket the client speaks HTTP/1.1 itself (a request with its length, `Connection: close`, an
 //! answer with a length, in chunks, or to the end of the connection), since the HTTP library reaches TCP only.
 
-use std::io::{BufRead, BufReader, Read};
+// BufRead: the Unix socket's own HTTP reading alone (read_answer, Chunked).
+#[cfg(unix)]
+use std::io::BufRead;
+use std::io::{BufReader, Read};
 use std::marker::PhantomData;
 use std::path::PathBuf;
 use std::time::Duration;
@@ -363,6 +366,8 @@ fn agent(answer: Option<Duration>) -> ureq::Agent {
 
 /// The status and body of an HTTP/1.1 answer read from `stream`: the body by its `Content-Length`, in chunks
 /// (`Transfer-Encoding: chunked`), or to the end of the connection (RFC 9112 section 6.3).
+// Used by the Unix socket's transport alone (on other systems a socket is refused before anything is read).
+#[cfg(unix)]
 fn read_answer<R: BufRead + Send + 'static>(mut stream: R) -> std::io::Result<(u16, Body)> {
     let bad = |what: &str| std::io::Error::new(std::io::ErrorKind::InvalidData, format!("not an HTTP answer: {what}"));
     let mut line = String::new();
@@ -398,6 +403,7 @@ fn read_answer<R: BufRead + Send + 'static>(mut stream: R) -> std::io::Result<(u
 
 /// A body sent in chunks: each a line with its length in hexadecimal, that many bytes, and a line end; a chunk of
 /// length 0 ends it (RFC 9112 section 7.1).
+#[cfg(unix)]
 struct Chunked<R: BufRead> {
     stream: R,
     /// Bytes left of the chunk being read.
@@ -405,6 +411,7 @@ struct Chunked<R: BufRead> {
     ended: bool,
 }
 
+#[cfg(unix)]
 impl<R: BufRead> Read for Chunked<R> {
     fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
         if self.ended || buffer.is_empty() {
@@ -472,6 +479,8 @@ impl<T: DeserializeOwned> Iterator for Stream<T> {
 mod tests {
     use super::*;
     use crate::chat::ChatMessage;
+    // The tests' own: the client imports BufRead on Unix alone.
+    use std::io::BufRead;
     use std::io::Write;
     use std::sync::mpsc;
 
